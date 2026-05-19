@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizBash 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a0533;
+    --surface: #2a1045;
+    --card: #3a1a60;
+    --accent: #f0c419;
+    --accent2: #ff6b6b;
+    --green: #2ecc71;
+    --blue: #3498db;
+    --red: #e74c3c;
+    --yellow: #f1c40f;
+    --orange: #e67e22;
+    --purple: #9b59b6;
+    --teal: #1abc9c;
+    --text: #ffffff;
+    --text-muted: rgba(255,255,255,0.6);
+    --radius: 12px;
+    --font: 'Nunito', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== LANDING ===== */
+  #screen-landing {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at top, #3a0a6e 0%, #1a0533 60%);
+  }
+
+  .logo {
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #f0c419, #ff6b6b, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.25rem;
+  }
+
+  .tagline {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-bottom: 3rem;
+  }
+
+  .landing-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 1rem 2rem;
+    transition: transform 0.12s, opacity 0.12s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary { background: var(--accent); color: #1a0533; }
+  .btn-secondary { background: var(--purple); color: white; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: white; border: 2px solid rgba(255,255,255,0.2); }
+  .btn-sm { font-size: 0.85rem; padding: 0.5rem 1rem; }
+  .btn-lg { font-size: 1.3rem; padding: 1.2rem 2.5rem; }
+  .btn-full { width: 100%; }
+
+  /* ===== INPUTS ===== */
+  input[type="text"], input[type="number"], textarea, select {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius);
+    color: white;
+    font-family: var(--font);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  input::placeholder, textarea::placeholder { color: var(--text-muted); }
+  select option { background: #2a1045; color: white; }
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title { font-size: 1.4rem; font-weight: 900; }
+  .topbar-sub { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ===== HOST EDITOR ===== */
+  #screen-host {
+    background: linear-gradient(160deg, #2a0a4e 0%, #1a0533 100%);
+  }
+
+  .host-content {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .questions-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .question-item {
+    background: rgba(255,255,255,0.05);
+    border-radius: var(--radius);
+    padding: 1rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .question-item:hover { border-color: var(--accent); }
+
+  .question-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .q-number {
+    background: var(--accent);
+    color: #1a0533;
+    font-weight: 900;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .q-text { font-weight: 700; flex: 1; font-size: 0.95rem; }
+  .q-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem; }
+
+  /* ===== QUESTION EDITOR MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: #2a1045;
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid rgba(255,255,255,0.12);
+    margin: auto;
+  }
+  .modal-title { font-size: 1.4rem; font-weight: 900; margin-bottom: 1.5rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .answer-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .answer-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .correct-toggle {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .correct-toggle.active { background: var(--green); border-color: var(--green); }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  /* ===== GAME CODE / LOBBY ===== */
+  #screen-lobby {
+    background: radial-gradient(ellipse at center, #3a0a6e 0%, #1a0533 70%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .game-code-box {
+    background: white;
+    color: #1a0533;
+    border-radius: 20px;
+    padding: 2rem 3rem;
+    margin: 1.5rem 0;
+    display: inline-block;
+  }
+  .game-code-label { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; opacity: 0.6; }
+  .game-code { font-size: clamp(3rem, 12vw, 5rem); font-weight: 900; letter-spacing: 8px; line-height: 1; }
+
+  .players-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    max-width: 700px;
+    margin: 1rem auto;
+  }
+  .player-chip {
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== JOIN SCREEN ===== */
+  #screen-join {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at top, #0f3460 0%, #1a0533 70%);
+  }
+  .join-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+  }
+  .join-card h2 { font-size: 1.8rem; font-weight: 900; margin-bottom: 0.5rem; }
+  .join-card p { color: var(--text-muted); margin-bottom: 1.5rem; }
+  .join-form { display: flex; flex-direction: column; gap: 1rem; text-align: left; }
+
+  .waiting-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 1rem;
+    text-align: center;
+    padding: 2rem;
+  }
+  .waiting-title { font-size: 2rem; font-weight: 900; }
+  .waiting-name { font-size: 1.1rem; color: var(--text-muted); }
+
+  .pulse-ring {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240,196,25,0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(240,196,25,0); }
+  }
+
+  /* ===== QUESTION DISPLAY ===== */
+  #screen-question {
+    background: var(--bg);
+  }
+
+  .question-header {
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .question-number { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .question-text-display {
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 800;
+    margin: 0.5rem 0;
+    line-height: 1.3;
+  }
+
+  .timer-bar-wrap {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+  }
+  .timer-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 1s linear;
+    width: 100%;
+  }
+
+  .timer-display {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .answer-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1.5rem;
+    flex: 1;
+  }
+
+  .answer-btn {
+    border: none;
+    border-radius: 16px;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    cursor: pointer;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: transform 0.12s, opacity 0.2s;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 80px;
+    line-height: 1.3;
+  }
+  .answer-btn:hover { transform: scale(1.03); }
+  .answer-btn:active { transform: scale(0.97); }
+  .answer-btn.answered { opacity: 0.5; pointer-events: none; }
+  .answer-btn.correct-reveal { outline: 5px solid white; transform: scale(1.05); opacity: 1; }
+  .answer-btn.wrong-reveal { opacity: 0.3; }
+
+  .answer-btn-0 { background: var(--red); }
+  .answer-btn-1 { background: var(--blue); }
+  .answer-btn-2 { background: var(--yellow); color: #1a0533; }
+  .answer-btn-3 { background: var(--green); }
+
+  .answer-shape {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+  .shapes { font-size: 1.4rem; }
+
+  /* ===== PLAYER ANSWERED ===== */
+  .answered-overlay {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+    text-align: center;
+  }
+  .big-emoji { font-size: 6rem; animation: bounce 0.5s ease; }
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  /* ===== RESULTS ===== */
+  #screen-results {
+    background: radial-gradient(ellipse at top, #1a4a1a 0%, #1a0533 60%);
+  }
+  #screen-results .host-content { gap: 1rem; }
+
+  .score-table { width: 100%; border-collapse: collapse; }
+  .score-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .score-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .rank-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.9rem;
+  }
+  .rank-1 { background: gold; color: #1a0533; }
+  .rank-2 { background: #c0c0c0; color: #1a0533; }
+  .rank-3 { background: #cd7f32; color: white; }
+  .rank-other { background: rgba(255,255,255,0.15); color: white; }
+
+  .player-score-name { font-weight: 700; font-size: 1rem; }
+  .player-score-pts { font-weight: 900; font-size: 1.2rem; color: var(--accent); }
+
+  /* ===== ANSWER STATS (Host sees these during question) ===== */
+  .answer-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+  }
+  .stat-bar-wrap {
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+    color: white;
+  }
+  .stat-bar-count { font-size: 2rem; font-weight: 900; }
+  .stat-bar-label { font-size: 0.75rem; font-weight: 700; opacity: 0.8; margin-top: 4px; word-break: break-word; }
+
+  /* ===== FINAL SCREEN (Players) ===== */
+  .final-player {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    gap: 1rem;
+  }
+  .final-rank { font-size: 5rem; }
+  .final-name { font-size: 2rem; font-weight: 900; }
+  .final-score { font-size: 1.5rem; color: var(--accent); font-weight: 800; }
+  .final-position { font-size: 1.1rem; color: var(--text-muted); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .answer-buttons { gap: 0.75rem; padding: 1rem; }
+    .answer-btn { font-size: 0.95rem; padding: 1rem 0.75rem; min-height: 70px; }
+    .answer-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .hidden { display: none !important; }
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+  .mt-3 { margin-top: 1.5rem; }
+  .gap-1 { gap: 0.5rem; }
+  .flex { display: flex; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .badge-host { background: var(--accent); color: #1a0533; }
+  .badge-player { background: var(--blue); color: white; }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 1rem 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING ===== -->
+<div id="screen-landing" class="screen active">
+  <div class="logo">QuizBash</div>
+  <p class="tagline">De snelste pubquiz met vrienden 🎉</p>
+  <div class="landing-buttons">
+    <button class="btn btn-primary btn-lg btn-full" onclick="showScreen('screen-host-setup')">
+      🎮 Host een spel
+    </button>
+    <button class="btn btn-secondary btn-lg btn-full" onclick="showScreen('screen-join')">
+      📱 Doe mee met spel
+    </button>
+  </div>
+  <p style="color:var(--text-muted); font-size:0.85rem; margin-top:2rem;">
+    Speel op hetzelfde wifi-netwerk of deel je scherm
+  </p>
+</div>
+
+<!-- ===== HOST: QUIZ MAKEN ===== -->
+<div id="screen-host-setup" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🎮 Quiz Beheer</div>
+    </div>
+    <span class="badge badge-host">HOST</span>
+  </div>
+  <div class="host-content">
+
+    <!-- Quiz naam -->
+    <div class="section-card">
+      <div class="section-title">📝 Quiz Instellingen</div>
+      <div class="form-group">
+        <label>Quiz naam</label>
+        <input type="text" id="quiz-name" placeholder="bijv. Zaterdagavond Pubquiz" value="Mijn Pubquiz">
+      </div>
+      <div class="form-group">
+        <label>Tijd per vraag (seconden)</label>
+        <select id="quiz-time">
+          <option value="10">10 seconden (snel!)</option>
+          <option value="20" selected>20 seconden</option>
+          <option value="30">30 seconden</option>
+          <option value="60">60 seconden (moeilijk)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Vragen lijst -->
+    <div class="section-card">
+      <div class="flex-between" style="margin-bottom:1rem;">
+        <div class="section-title" style="margin:0;">❓ Vragen (<span id="question-count">0</span>)</div>
+        <button class="btn btn-primary btn-sm" onclick="openQuestionEditor(-1)">+ Vraag toevoegen</button>
+      </div>
+      <div id="questions-list" class="questions-list">
+        <p style="color:var(--text-muted); text-align:center; padding:2rem 0;">
+          Nog geen vragen. Klik op "+ Vraag toevoegen" om te beginnen!
+        </p>
+      </div>
+    </div>
+
+    <!-- Snel toevoegen -->
+    <div class="section-card">
+      <div class="section-title">⚡ Voorbeeldvragen laden</div>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Laad een set voorbeeldvragen om snel te starten.</p>
+      <button class="btn btn-ghost btn-full" onclick="loadSampleQuestions()">🎲 Laad 5 voorbeeldvragen</button>
+    </div>
+
+    <!-- Start knop -->
+    <button class="btn btn-success btn-lg btn-full" onclick="startLobby()" id="btn-start-lobby">
+      🚀 Start Lobby
+    </button>
+    <button class="btn btn-ghost btn-full" onclick="showScreen('screen-landing')">← Terug</button>
+  </div>
+</div>
+
+<!-- ===== LOBBY ===== -->
+<div id="screen-lobby" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🏠 Lobby</div>
+      <div class="topbar-sub">Wachten op spelers...</div>
+    </div>
+    <span class="badge badge-host">HOST</span>
+  </div>
+  <div id="lobby-content" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem;">
+    <p style="font-size:1.1rem; color:var(--text-muted); margin-bottom:0.5rem;">Geef spelers deze code:</p>
+    <div class="game-code-box">
+      <div class="game-code-label">Game Code</div>
+      <div class="game-code" id="display-game-code">----</div>
+    </div>
+    <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.9rem;">
+      Of kies <strong>"Doe mee"</strong> op dit apparaat
+    </p>
+    <div class="divider" style="width:100%; max-width:500px;"></div>
+    <p style="font-weight:800; font-size:1.1rem; margin-bottom:0.75rem;">Spelers (<span id="lobby-player-count">0</span>):</p>
+    <div id="players-grid" class="players-grid"></div>
+    <div style="margin-top:2rem; display:flex; flex-direction:column; gap:0.75rem; width:100%; max-width:340px;">
+      <button class="btn btn-success btn-lg btn-full" onclick="startGame()" id="btn-start-game">
+        ▶ Start het spel!
+      </button>
+      <button class="btn btn-ghost btn-full" onclick="showScreen('screen-host-setup')">← Terug naar quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOIN ===== -->
+<div id="screen-join" class="screen">
+  <div class="join-card">
+    <div class="logo" style="font-size:2.5rem; margin-bottom:0.5rem;">QuizBash</div>
+    <h2>Doe mee!</h2>
+    <p>Voer de gamecode in en je naam</p>
+    <div class="join-form">
+      <div class="form-group">
+        <label>Game Code</label>
+        <input type="text" id="join-code" placeholder="bijv. 4823" maxlength="4" style="text-align:center; font-size:2rem; font-weight:900; letter-spacing:6px;">
+      </div>
+      <div class="form-group">
+        <label>Jouw naam</label>
+        <input type="text" id="join-name" placeholder="bijv. Pietje" maxlength="16">
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="joinGame()">Doe mee! 🎉</button>
+      <button class="btn btn-ghost btn-full" onclick="showScreen('screen-landing')">← Terug</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WAITING (Player joined) ===== -->
+<div id="screen-waiting" class="screen">
+  <div class="waiting-screen">
+    <div class="pulse-ring">🎮</div>
+    <div class="waiting-title">Je bent erbij!</div>
+    <div class="waiting-name">Spelen als: <strong id="waiting-player-name">-</strong></div>
+    <p style="color:var(--text-muted);">Wacht tot de host het spel start...</p>
+    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--accent);animation:bounce2 1s infinite 0s;"></div>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--accent);animation:bounce2 1s infinite 0.2s;"></div>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--accent);animation:bounce2 1s infinite 0.4s;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUESTION (Host view) ===== -->
+<div id="screen-question-host" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">❓ Vraag <span id="host-q-num">1</span>/<span id="host-q-total">?</span></div>
+    </div>
+    <div class="timer-display" id="host-timer">20</div>
+  </div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="host-timer-bar"></div></div>
+
+  <div class="question-header">
+    <div class="question-text-display" id="host-question-text">Vraag...</div>
+  </div>
+
+  <div class="answer-stats" id="host-answer-stats">
+    <!-- Filled dynamically -->
+  </div>
+
+  <div style="padding:0 1.5rem 1rem; flex:1; overflow-y:auto;">
+    <div id="host-answers-preview" class="answer-buttons" style="flex:none;"></div>
+  </div>
+
+  <div style="padding:1rem 1.5rem; text-align:center;">
+    <div id="host-answered-count" style="color:var(--text-muted); margin-bottom:0.75rem; font-size:0.9rem;"></div>
+    <button class="btn btn-primary btn-full" id="btn-next-q" onclick="nextQuestion()" style="display:none;">
+      Volgende vraag →
+    </button>
+  </div>
+</div>
+
+<!-- ===== QUESTION (Player view) ===== -->
+<div id="screen-question-player" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Vraag <span id="player-q-num">1</span></div>
+    </div>
+    <div class="timer-display" id="player-timer">20</div>
+  </div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="player-timer-bar"></div></div>
+
+  <div class="question-header">
+    <div class="question-text-display" id="player-question-text">Vraag...</div>
+  </div>
+
+  <div id="player-answers" class="answer-buttons"></div>
+  <div id="player-answered-view" class="answered-overlay hidden"></div>
+</div>
+
+<!-- ===== RESULTS (After question) ===== -->
+<div id="screen-round-results" class="screen">
+  <!-- Host or Player results overlay -->
+  <div class="topbar">
+    <div class="topbar-title">📊 Resultaten</div>
+    <span id="results-role-badge" class="badge badge-host">HOST</span>
+  </div>
+  <div style="flex:1; padding:1.5rem; overflow-y:auto;">
+    <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:1rem; text-align:center;">
+      ✅ Goed antwoord: <span id="correct-answer-display" style="color:var(--accent);"></span>
+    </h2>
+    <div class="section-card" style="margin-bottom:1rem;">
+      <div class="section-title">🏆 Scorebord</div>
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Naam</th><th>Score</th><th>+Punten</th>
+          </tr>
+        </thead>
+        <tbody id="score-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="host-next-controls" class="hidden" style="display:flex;flex-direction:column;gap:0.75rem;">
+      <button class="btn btn-success btn-lg btn-full" onclick="nextQuestion()">Volgende vraag →</button>
+      <button class="btn btn-danger btn-full" onclick="endGame()">🏁 Spel beëindigen</button>
+    </div>
+    <div id="player-result-message" class="hidden" style="text-align:center; padding:1rem;">
+      <p style="color:var(--text-muted);">Wacht op de host...</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FINAL RESULTS ===== -->
+<div id="screen-final" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">🏆 Eindstand</div>
+    <span class="badge badge-host">EINDE</span>
+  </div>
+  <div id="final-content" style="flex:1; padding:1.5rem; overflow-y:auto; max-width:600px; margin:0 auto; width:100%;">
+    <!-- Filled dynamically -->
+  </div>
+</div>
+
+<!-- ===== FINAL (Player view) ===== -->
+<div id="screen-final-player" class="screen">
+  <div class="final-player" id="final-player-content">
+    <!-- Filled dynamically -->
+  </div>
+</div>
+
+<!-- ===== QUESTION EDITOR MODAL ===== -->
+<div id="modal-question" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Vraag toevoegen</div>
+    <div class="form-group">
+      <label>Vraag tekst</label>
+      <textarea id="modal-q-text" rows="3" placeholder="bijv. Wat is de hoofdstad van Australië?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Antwoordopties (klik ✓ voor het goede antwoord)</label>
+      <div class="answers-grid">
+        <div class="answer-input-wrap">
+          <span class="answer-color-dot" style="background:var(--red);"></span>
+          <input type="text" id="ans-0" placeholder="Antwoord 1">
+          <button class="correct-toggle" id="toggle-0" onclick="toggleCorrect(0)">✓</button>
+        </div>
+        <div class="answer-input-wrap">
+          <span class="answer-color-dot" style="background:var(--blue);"></span>
+          <input type="text" id="ans-1" placeholder="Antwoord 2">
+          <button class="correct-toggle" id="toggle-1" onclick="toggleCorrect(1)">✓</button>
+        </div>
+        <div class="answer-input-wrap">
+          <span class="answer-color-dot" style="background:var(--yellow);"></span>
+          <input type="text" id="ans-2" placeholder="Antwoord 3">
+          <button class="correct-toggle" id="toggle-2" onclick="toggleCorrect(2)">✓</button>
+        </div>
+        <div class="answer-input-wrap">
+          <span class="answer-color-dot" style="background:var(--green);"></span>
+          <input type="text" id="ans-3" placeholder="Antwoord 4">
+          <button class="correct-toggle" id="toggle-3" onclick="toggleCorrect(3)">✓</button>
+        </div>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.8rem; margin-top:0.5rem;">Je kunt meerdere goede antwoorden aanvinken.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveQuestion()">Opslaan ✓</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Annuleren</button>
+    </div>
+    <div id="modal-error" style="color:var(--accent2); font-size:0.85rem; margin-top:0.75rem; display:none;"></div>
+  </div>
+</div>
+
+<style>
+@keyframes bounce2 {
+  0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}
+}
+</style>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'quizbash_state';
+const SHAPES = ['▲','◆','●','■'];
+const ANSWER_COLORS = ['var(--red)','var(--blue)','var(--yellow)','var(--green)'];
+const ANSWER_TEXT_COLORS = ['white','white','#1a0533','white'];
+
+let state = {
+  role: null,         // 'host' | 'player'
+  gameCode: null,
+  playerName: null,
+  questions: [],
+  quizName: 'QuizBash',
+  timePerQuestion: 20,
+  // Game flow
+  currentQuestion: 0,
+  phase: 'lobby',    // lobby | question | reveal | final
+  players: {},       // { name: { score, lastPoints } }
+  answers: {},       // { playerName: answerIndex } current question
+};
+
+let timerInterval = null;
+let timerLeft = 0;
+let editingIndex = -1;
+let correctToggles = [false, false, false, false];
+
+// ============================================================
+// STORAGE (simulate multiplayer via localStorage)
+// ============================================================
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    gameCode: state.gameCode,
+    phase: state.phase,
+    questions: state.questions,
+    quizName: state.quizName,
+    timePerQuestion: state.timePerQuestion,
+    currentQuestion: state.currentQuestion,
+    players: state.players,
+    answers: state.answers,
+  }));
+  // Broadcast change
+  localStorage.setItem(STORAGE_KEY + '_tick', Date.now());
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch(e) { return null; }
+}
+
+// Poll for changes (simulates server push)
+let lastTick = 0;
+function startPolling() {
+  setInterval(() => {
+    const tick = parseInt(localStorage.getItem(STORAGE_KEY + '_tick') || '0');
+    if (tick > lastTick) {
+      lastTick = tick;
+      if (state.role === 'player') {
+        handlePlayerSync();
+      }
+    }
+  }, 500);
+}
+
+function handlePlayerSync() {
+  const data = loadFromStorage();
+  if (!data || data.gameCode !== state.gameCode) return;
+
+  // Register/refresh player in storage
+  if (!data.players[state.playerName]) {
+    data.players[state.playerName] = { score: 0, lastPoints: 0 };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY + '_tick', Date.now());
+  }
+
+  const currentScreen = document.querySelector('.screen.active')?.id;
+
+  if (data.phase === 'lobby' && currentScreen !== 'screen-waiting') {
+    showScreen('screen-waiting');
+  } else if (data.phase === 'question' && currentScreen !== 'screen-question-player') {
+    startPlayerQuestion(data);
+  } else if (data.phase === 'reveal' && currentScreen !== 'screen-round-results') {
+    showPlayerResults(data);
+  } else if (data.phase === 'final' && currentScreen !== 'screen-final-player') {
+    showFinalPlayer(data);
+  }
+
+  // Update timer if on question screen
+  if (data.phase === 'question' && currentScreen === 'screen-question-player') {
+    // Timer managed locally
+  }
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// QUESTION EDITOR
+// ============================================================
+function openQuestionEditor(index) {
+  editingIndex = index;
+  correctToggles = [false, false, false, false];
+
+  if (index === -1) {
+    document.getElementById('modal-title').textContent = 'Vraag toevoegen';
+    document.getElementById('modal-q-text').value = '';
+    ['ans-0','ans-1','ans-2','ans-3'].forEach((id,i) => {
+      document.getElementById(id).value = '';
+    });
+  } else {
+    const q = state.questions[index];
+    document.getElementById('modal-title').textContent = 'Vraag bewerken';
+    document.getElementById('modal-q-text').value = q.text;
+    q.answers.forEach((a, i) => {
+      document.getElementById('ans-' + i).value = a;
+    });
+    correctToggles = [...q.correct.map((c,i) => c)];
+  }
+
+  correctToggles.forEach((c,i) => updateToggleUI(i,c));
+  document.getElementById('modal-error').style.display = 'none';
+  document.getElementById('modal-question').classList.remove('hidden');
+}
+
+function toggleCorrect(index) {
+  correctToggles[index] = !correctToggles[index];
+  updateToggleUI(index, correctToggles[index]);
+}
+
+function updateToggleUI(index, active) {
+  const btn = document.getElementById('toggle-' + index);
+  if (active) btn.classList.add('active');
+  else btn.classList.remove('active');
+}
+
+function closeModal() {
+  document.getElementById('modal-question').classList.add('hidden');
+}
+
+function saveQuestion() {
+  const text = document.getElementById('modal-q-text').value.trim();
+  const answers = ['ans-0','ans-1','ans-2','ans-3'].map(id => document.getElementById(id).value.trim());
+  const correct = [...correctToggles];
+
+  const errEl = document.getElementById('modal-error');
+  if (!text) { errEl.textContent = '⚠ Voer een vraag in.'; errEl.style.display='block'; return; }
+  if (answers.filter(a=>a).length < 2) { errEl.textContent = '⚠ Voer minimaal 2 antwoorden in.'; errEl.style.display='block'; return; }
+  if (!correct.some(c=>c)) { errEl.textContent = '⚠ Selecteer minimaal 1 goed antwoord.'; errEl.style.display='block'; return; }
+
+  const q = { text, answers, correct };
+  if (editingIndex === -1) state.questions.push(q);
+  else state.questions[editingIndex] = q;
+
+  closeModal();
+  renderQuestionsList();
+}
+
+function deleteQuestion(index) {
+  if (!confirm('Vraag verwijderen?')) return;
+  state.questions.splice(index, 1);
+  renderQuestionsList();
+}
+
+function renderQuestionsList() {
+  const list = document.getElementById('questions-list');
+  document.getElementById('question-count').textContent = state.questions.length;
+
+  if (!state.questions.length) {
+    list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:2rem 0;">Nog geen vragen. Klik op "+ Vraag toevoegen" om te beginnen!</p>';
+    return;
+  }
+
+  list.innerHTML = state.questions.map((q, i) => `
+    <div class="question-item">
+      <div class="question-item-header">
+        <div class="q-number">${i+1}</div>
+        <div class="q-text">${escHtml(q.text)}</div>
+        <div style="display:flex;gap:0.4rem;flex-shrink:0;">
+          <button class="btn btn-ghost btn-sm" onclick="openQuestionEditor(${i})">✏</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${i})">🗑</button>
+        </div>
+      </div>
+      <div class="q-meta">
+        ${q.answers.filter(a=>a).map((a,ai) => `
+          <span style="margin-right:8px; color:${q.correct[ai] ? 'var(--green)':'var(--text-muted)'}">${q.correct[ai]?'✓':'○'} ${escHtml(a)}</span>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// SAMPLE QUESTIONS
+// ============================================================
+function loadSampleQuestions() {
+  const samples = [
+    { text: 'Wat is de hoofdstad van Australië?', answers: ['Sydney','Melbourne','Canberra','Brisbane'], correct: [false,false,true,false] },
+    { text: 'Hoeveel benen heeft een spin?', answers: ['4','6','8','10'], correct: [false,false,true,false] },
+    { text: 'In welk jaar werd de Berlijnse Muur gesloopt?', answers: ['1987','1989','1991','1993'], correct: [false,true,false,false] },
+    { text: 'Welk land heeft de meeste UNESCO-werelderfgoedsites?', answers: ['China','Italië','Spanje','Duitsland'], correct: [false,true,false,false] },
+    { text: 'Wat is de chemische formule voor water?', answers: ['H2O','CO2','NaCl','O2'], correct: [true,false,false,false] },
+  ];
+  state.questions = [...state.questions, ...samples];
+  renderQuestionsList();
+}
+
+// ============================================================
+// HOST: START LOBBY
+// ============================================================
+function startLobby() {
+  if (!state.questions.length) {
+    alert('Voeg eerst vragen toe!');
+    return;
+  }
+  state.quizName = document.getElementById('quiz-name').value || 'QuizBash';
+  state.timePerQuestion = parseInt(document.getElementById('quiz-time').value);
+  state.role = 'host';
+  state.gameCode = String(Math.floor(1000 + Math.random() * 9000));
+  state.players = {};
+  state.answers = {};
+  state.currentQuestion = 0;
+  state.phase = 'lobby';
+
+  saveToStorage();
+  document.getElementById('display-game-code').textContent = state.gameCode;
+  document.getElementById('players-grid').innerHTML = '';
+  document.getElementById('lobby-player-count').textContent = '0';
+  showScreen('screen-lobby');
+  pollLobbyPlayers();
+}
+
+let lobbyPollInterval = null;
+function pollLobbyPlayers() {
+  if (lobbyPollInterval) clearInterval(lobbyPollInterval);
+  lobbyPollInterval = setInterval(() => {
+    const data = loadFromStorage();
+    if (!data || data.gameCode !== state.gameCode) return;
+    state.players = data.players || {};
+    renderLobbyPlayers();
+  }, 800);
+}
+
+function renderLobbyPlayers() {
+  const names = Object.keys(state.players);
+  document.getElementById('lobby-player-count').textContent = names.length;
+  document.getElementById('players-grid').innerHTML = names.map(n =>
+    `<div class="player-chip">${escHtml(n)}</div>`
+  ).join('');
+  document.getElementById('btn-start-game').textContent =
+    names.length ? `▶ Start het spel! (${names.length} spelers)` : '▶ Start zonder spelers';
+}
+
+// ============================================================
+// PLAYER: JOIN GAME
+// ============================================================
+function joinGame() {
+  const code = document.getElementById('join-code').value.trim();
+  const name = document.getElementById('join-name').value.trim();
+
+  if (!code || code.length !== 4) { alert('Voer een geldige 4-cijferige code in!'); return; }
+  if (!name) { alert('Voer een naam in!'); return; }
+
+  const data = loadFromStorage();
+  if (!data || data.gameCode !== code) { alert('Game niet gevonden. Controleer de code!'); return; }
+  if (data.phase !== 'lobby') { alert('Dit spel is al begonnen!'); return; }
+  if (data.players[name]) { alert('Deze naam is al bezet!'); return; }
+
+  state.role = 'player';
+  state.gameCode = code;
+  state.playerName = name;
+
+  // Register player
+  data.players[name] = { score: 0, lastPoints: 0 };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(STORAGE_KEY + '_tick', Date.now());
+
+  document.getElementById('waiting-player-name').textContent = name;
+  showScreen('screen-waiting');
+  startPolling();
+}
+
+// ============================================================
+// HOST: START GAME
+// ============================================================
+function startGame() {
+  if (lobbyPollInterval) clearInterval(lobbyPollInterval);
+  const data = loadFromStorage();
+  if (data) { state.players = data.players || {}; }
+  state.currentQuestion = 0;
+  showQuestion();
+}
+
+// ============================================================
+// SHOW QUESTION (Host)
+// ============================================================
+function showQuestion() {
+  const q = state.questions[state.currentQuestion];
+  state.phase = 'question';
+  state.answers = {};
+  saveToStorage();
+
+  document.getElementById('host-q-num').textContent = state.currentQuestion + 1;
+  document.getElementById('host-q-total').textContent = state.questions.length;
+  document.getElementById('host-question-text').textContent = q.text;
+  document.getElementById('btn-next-q').style.display = 'none';
+
+  // Render answer stats
+  const statsEl = document.getElementById('host-answer-stats');
+  statsEl.innerHTML = q.answers.map((a, i) => `
+    <div class="stat-bar-wrap" style="background:${ANSWER_COLORS[i]}; color:${ANSWER_TEXT_COLORS[i]};">
+      <div class="stat-bar-count" id="stat-count-${i}">0</div>
+      <div class="stat-bar-label">${escHtml(a || '-')}</div>
+    </div>
+  `).join('');
+
+  // Render answer preview
+  const previewEl = document.getElementById('host-answers-preview');
+  previewEl.innerHTML = q.answers.map((a, i) => `
+    <div class="answer-btn answer-btn-${i}" style="pointer-events:none; opacity:${a?1:0.3};">
+      <span class="answer-shape">${SHAPES[i]}</span>
+      <span>${escHtml(a || '')}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('host-answered-count').textContent = 'Wachten op antwoorden...';
+  showScreen('screen-question-host');
+  startTimer('host', state.timePerQuestion, () => revealAnswer(true));
+}
+
+// ============================================================
+// PLAYER: SHOW QUESTION
+// ============================================================
+function startPlayerQuestion(data) {
+  const q = data.questions[data.currentQuestion];
+  document.getElementById('player-q-num').textContent = data.currentQuestion + 1;
+  document.getElementById('player-question-text').textContent = q.text;
+
+  const answersEl = document.getElementById('player-answers');
+  const answeredEl = document.getElementById('player-answered-view');
+  answeredEl.classList.add('hidden');
+  answersEl.classList.remove('hidden');
+
+  answersEl.innerHTML = q.answers.map((a, i) => a ? `
+    <button class="answer-btn answer-btn-${i}" onclick="playerAnswer(${i})">
+      <span class="answer-shape">${SHAPES[i]}</span>
+      <span>${escHtml(a)}</span>
+    </button>
+  ` : '').join('');
+
+  showScreen('screen-question-player');
+  startTimer('player', data.timePerQuestion, () => {
+    // Time's up for player - show waiting
+    const answeredEl = document.getElementById('player-answered-view');
+    answeredEl.innerHTML = `<div class="big-emoji">⏰</div><p style="font-size:1.5rem;font-weight:800;">Tijd is om!</p><p style="color:var(--text-muted);">Wacht op de host...</p>`;
+    answeredEl.classList.remove('hidden');
+    document.getElementById('player-answers').classList.add('hidden');
+  });
+}
+
+// ============================================================
+// PLAYER ANSWERS
+// ============================================================
+function playerAnswer(index) {
+  // Disable all buttons
+  document.querySelectorAll('#player-answers .answer-btn').forEach(b => b.classList.add('answered'));
+
+  // Save to storage
+  const data = loadFromStorage();
+  if (data) {
+    if (!data.answers) data.answers = {};
+    data.answers[state.playerName] = index;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY + '_tick', Date.now());
+  }
+
+  // Show answered overlay
+  const answeredEl = document.getElementById('player-answered-view');
+  answeredEl.innerHTML = `
+    <div class="big-emoji">✅</div>
+    <p style="font-size:1.5rem;font-weight:800;">Antwoord ingediend!</p>
+    <p style="color:var(--text-muted);">Wacht op de host...</p>
+  `;
+  answeredEl.classList.remove('hidden');
+  document.getElementById('player-answers').classList.add('hidden');
+
+  // Update host counter
+  if (timerInterval) {
+    // Poll update from host side too
+  }
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer(role, seconds, onEnd) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerLeft = seconds;
+
+  const timerEl = document.getElementById(role + '-timer');
+  const barEl = document.getElementById(role + '-timer-bar');
+  barEl.style.transition = 'none';
+  barEl.style.width = '100%';
+
+  setTimeout(() => {
+    barEl.style.transition = `width ${seconds}s linear`;
+    barEl.style.width = '0%';
+  }, 50);
+
+  timerEl.textContent = seconds;
+
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    if (timerEl) timerEl.textContent = timerLeft;
+
+    // Host: check answers
+    if (role === 'host') {
+      updateHostAnswerStats();
+    }
+
+    if (timerLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      onEnd();
+    }
+  }, 1000);
+}
+
+function updateHostAnswerStats() {
+  const data = loadFromStorage();
+  if (!data) return;
+  state.answers = data.answers || {};
+  const q = state.questions[state.currentQuestion];
+  const players = Object.keys(state.players);
+  const answered = Object.keys(state.answers).length;
+
+  document.getElementById('host-answered-count').textContent =
+    `${answered} / ${players.length} spelers hebben geantwoord`;
+
+  q.answers.forEach((a, i) => {
+    const count = Object.values(state.answers).filter(v => v === i).length;
+    const el = document.getElementById('stat-count-' + i);
+    if (el) el.textContent = count;
+  });
+
+  // Auto-reveal if all answered
+  if (players.length > 0 && answered >= players.length) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    revealAnswer(false);
+  }
+}
+
+// ============================================================
+// REVEAL ANSWER (Host)
+// ============================================================
+function revealAnswer(timedOut) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+  const data = loadFromStorage();
+  if (data) { state.answers = data.answers || {}; }
+
+  const q = state.questions[state.currentQuestion];
+
+  // Calculate scores
+  const timeBonus = timedOut ? 0 : Math.round((timerLeft / state.timePerQuestion) * 500);
+  Object.keys(state.players).forEach(name => {
+    const playerAnswer = state.answers[name];
+    const isCorrect = playerAnswer !== undefined && q.correct[playerAnswer];
+    const points = isCorrect ? 1000 + timeBonus : 0;
+    state.players[name].lastPoints = points;
+    state.players[name].score = (state.players[name].score || 0) + points;
+  });
+
+  state.phase = 'reveal';
+  saveToStorage();
+
+  showRoundResults('host');
+}
+
+// ============================================================
+// SHOW RESULTS
+// ============================================================
+function showRoundResults(role) {
+  const q = state.questions[state.currentQuestion];
+  const correctAnswers = q.answers.filter((a,i) => q.correct[i] && a).join(', ');
+  document.getElementById('correct-answer-display').textContent = correctAnswers;
+
+  // Sort players by score
+  const sorted = Object.entries(state.players)
+    .sort((a,b) => b[1].score - a[1].score);
+
+  const tbody = document.getElementById('score-tbody');
+  tbody.innerHTML = sorted.map(([name, data], i) => `
+    <tr>
+      <td><span class="rank-badge rank-${i<3?i+1:'other'}">${i+1}</span></td>
+      <td class="player-score-name">${escHtml(name)}</td>
+      <td class="player-score-pts">${data.score}</td>
+      <td style="color:var(--green); font-weight:700;">+${data.lastPoints || 0}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('results-role-badge').className = `badge badge-${role}`;
+  document.getElementById('results-role-badge').textContent = role === 'host' ? 'HOST' : 'SPELER';
+
+  const hostControls = document.getElementById('host-next-controls');
+  const playerMsg = document.getElementById('player-result-message');
+
+  if (role === 'host') {
+    hostControls.style.display = 'flex';
+    hostControls.classList.remove('hidden');
+    playerMsg.classList.add('hidden');
+
+    // Check if last question
+    const isLast = state.currentQuestion >= state.questions.length - 1;
+    document.querySelector('#host-next-controls .btn-success').textContent =
+      isLast ? '🏁 Naar eindstand →' : 'Volgende vraag →';
+    document.querySelector('#host-next-controls .btn-success').onclick =
+      isLast ? endGame : nextQuestion;
+  } else {
+    hostControls.classList.add('hidden');
+    playerMsg.classList.remove('hidden');
+  }
+
+  showScreen('screen-round-results');
+}
+
+function showPlayerResults(data) {
+  state.players = data.players || {};
+  state.currentQuestion = data.currentQuestion;
+  showRoundResults('player');
+}
+
+// ============================================================
+// NEXT QUESTION
+// ============================================================
+function nextQuestion() {
+  state.currentQuestion++;
+  if (state.currentQuestion >= state.questions.length) {
+    endGame();
+    return;
+  }
+  showQuestion();
+}
+
+// ============================================================
+// END GAME
+// ============================================================
+function endGame() {
+  state.phase = 'final';
+  saveToStorage();
+
+  if (state.role === 'host') showFinalHost();
+}
+
+function showFinalHost() {
+  const sorted = Object.entries(state.players)
+    .sort((a,b) => b[1].score - a[1].score);
+
+  const podiumEmojis = ['🥇','🥈','🥉'];
+
+  document.getElementById('final-content').innerHTML = `
+    <h2 style="text-align:center; font-size:2rem; font-weight:900; margin-bottom:1.5rem;">🏆 Eindstand!</h2>
+    ${sorted.slice(0,3).map(([name,data],i) => `
+      <div style="background:var(--card); border-radius:16px; padding:1.2rem 1.5rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:1rem; border:2px solid ${i===0?'gold':i===1?'#c0c0c0':'#cd7f32'};">
+        <span style="font-size:2.5rem;">${podiumEmojis[i]||''}</span>
+        <div style="flex:1;">
+          <div style="font-size:1.2rem;font-weight:900;">${escHtml(name)}</div>
+          <div style="font-size:0.9rem;color:var(--text-muted);">${data.score} punten</div>
+        </div>
+      </div>
+    `).join('')}
+    ${sorted.length > 3 ? `
+      <div class="section-card" style="margin-top:1rem;">
+        <table class="score-table">
+          <thead><tr><th>#</th><th>Naam</th><th>Punten</th></tr></thead>
+          <tbody>
+            ${sorted.slice(3).map(([name,data],i) => `
+              <tr>
+                <td><span class="rank-badge rank-other">${i+4}</span></td>
+                <td class="player-score-name">${escHtml(name)}</td>
+                <td class="player-score-pts">${data.score}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : ''}
+    <div style="margin-top:1.5rem; display:flex; flex-direction:column; gap:0.75rem;">
+      <button class="btn btn-primary btn-full btn-lg" onclick="startLobby()">🔄 Nieuw spel starten</button>
+      <button class="btn btn-ghost btn-full" onclick="showScreen('screen-landing')">🏠 Hoofdmenu</button>
+    </div>
+  `;
+
+  showScreen('screen-final');
+}
+
+function showFinalPlayer(data) {
+  state.players = data.players || {};
+  const sorted = Object.entries(state.players).sort((a,b)=>b[1].score-a[1].score);
+  const rank = sorted.findIndex(([n])=>n===state.playerName) + 1;
+  const myData = state.players[state.playerName] || { score: 0 };
+  const podiumEmojis = ['🥇','🥈','🥉'];
+
+  document.getElementById('final-player-content').innerHTML = `
+    <div class="final-rank">${podiumEmojis[rank-1] || `#${rank}`}</div>
+    <div class="final-name">${escHtml(state.playerName)}</div>
+    <div class="final-score">${myData.score} punten</div>
+    <div class="final-position">${rank === 1 ? '🎉 Gefeliciteerd, je wint!' : `Positie ${rank} van ${sorted.length}`}</div>
+    <button class="btn btn-ghost btn-full" style="margin-top:2rem;" onclick="showScreen('screen-landing')">🏠 Naar hoofdmenu</button>
+  `;
+
+  showScreen('screen-final-player');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+startPolling();
+renderQuestionsList();
+</script>
+</body>
+</html>
